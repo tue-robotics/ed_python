@@ -25,6 +25,12 @@ class TestShape(unittest.TestCase):
         s2 = deepcopy(s1)
         self.assertEqual(s1, s2)
 
+    def test_only_a_prism_with_a_convex_hull_has_a_volume(self):
+        hull = [kdl.Vector(0, 0, 0), kdl.Vector(1, 0, 0), kdl.Vector(1, 1, 0)]
+        self.assertFalse(Shape().has_volume)
+        self.assertFalse(RightPrism([], 0.0, 1.0).has_volume)
+        self.assertTrue(RightPrism(hull, 0.0, 1.0).has_volume)
+
     def test_shape_hash(self):
         """
         Two empty shapes should have the same hash and should be consistent

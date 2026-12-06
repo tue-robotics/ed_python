@@ -16,6 +16,18 @@ class Shape(EqualHashMixin):
     def convex_hull(self) -> List[kdl.Vector]:
         return self._calc_convex_hull()
 
+    @property
+    def has_volume(self) -> bool:
+        """
+        Whether the shape spans a volume, so that its size, corners and height can be used. False here: this base class
+        is the empty Shape that ED gives an entity without a convex hull (a room, a waypoint); a shape with a volume
+        (RightPrism) overrides it.
+
+        >>> Shape().has_volume, RightPrism([], 0.0, 1.0).has_volume
+        (False, False)
+        """
+        return False
+
     def _calc_convex_hull(self):
         raise NotImplementedError(
             "_calc_convex_hull must be implemented by subclasses. "
@@ -134,6 +146,11 @@ class RightPrism(Shape):
 
     def _calc_convex_hull(self) -> List[kdl.Vector]:
         return self._convex_hull
+
+    @property
+    def has_volume(self) -> bool:
+        """True when the prism has a convex hull (ED gives an empty one to an entity it has no shape of)"""
+        return bool(self._convex_hull)
 
     def _calc_size(self) -> float:
         """
