@@ -209,6 +209,7 @@ class PersonProperties(object):
         tagnames,
         velocity,
         parent_entity,
+        failed_properties: List[str] = (),
     ):
         # ToDo: "In the legacy message definition a field named tagnames was defined but never used. Only tags is used.
         #  Once the message definition in people_recognition is cleaned up then tagnames should be removed completely."
@@ -228,6 +229,8 @@ class PersonProperties(object):
         :param tagnames: Other tagnames
         :param velocity: Velocity with which the person in moving
         :param parent_entity: The Entity that these properties belong to
+        :param failed_properties: the properties a failing module of people recognition did not measure, e.g.
+            ["shirt_colors"]: their values are empty, which then does not mean that none were seen
         """
         self._name = name
         self.age = age
@@ -241,6 +244,7 @@ class PersonProperties(object):
         self.tags = tags
         self.tagnames = tagnames
         self.velocity = velocity
+        self.failed_properties = list(failed_properties)
 
         self._parent_entity = parent_entity
 
@@ -266,7 +270,8 @@ class PersonProperties(object):
             f"shirt_colors={self.shirt_colors}, "
             f"tags={self.tags}, "
             f"tagnames={self.tagnames}, "
-            f"velocity={self.velocity}"
+            f"velocity={self.velocity}, "
+            f"failed_properties={self.failed_properties}"
             f")"
         )
 

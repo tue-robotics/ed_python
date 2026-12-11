@@ -4,7 +4,10 @@ import unittest
 import PyKDL as kdl
 import rospy
 
-from ed.entity import Entity
+from ed_msgs.msg import EntityInfo
+from geometry_msgs.msg import Pose, Quaternion
+
+from ed.entity import Entity, from_entity_info
 from ed.volume import BoxVolume
 
 
@@ -61,6 +64,61 @@ class TestShape(unittest.TestCase):
         )
         e5 = deepcopy(e4)
         self.assertEqual(hash(e4), hash(e5))
+
+
+#: A person's data as ED writes it (ed_people_recognition's plugin, YAML; lists come as YAML flow lists)
+PERSON_DATA = """header:
+    seq: 0
+    stamp:
+        sec: 0
+        nsec: 0
+    frame_id: map
+name: anna
+age: 30
+gender: 1
+gender_confidence: 0.9
+posture: sitting
+emotion: happy
+shirt_colors: [red, blue]
+position:
+    x: 1.0
+    y: 2.0
+    z: 0.0
+velocity:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+reliability: 0.0
+tagnames: []
+tags: [LWaving, RNotHolding]
+pointing_pose:
+    position:
+        x: 0.0
+        y: 0.0
+        z: 0.0
+    orientation:
+        x: 0.0
+        y: 0.0
+        z: 0.0
+        w: 1.0
+"""
+
+
+class TestPersonProperties(unittest.TestCase):
+    def person(self, data):
+        return from_entity_info(EntityInfo(id="p", type="person", data=data, pose=Pose(orientation=Quaternion(w=1))))
+
+    def test_a_persons_data_becomes_its_properties(self):
+        properties = self.person(PERSON_DATA).person_properties
+        self.assertEqual(["red", "blue"], properties.shirt_colors)
+        self.assertEqual(["LWaving", "RNotHolding"], properties.tags)
+        self.assertEqual(("anna", "sitting"), (properties.name, properties.posture))
+        self.assertEqual([], properties.failed_properties)  # data from before failed_properties: nothing failed
+
+    def test_what_a_failing_module_did_not_measure(self):
+        data = PERSON_DATA.replace("shirt_colors: [red, blue]", "shirt_colors: []\nfailed_properties: [shirt_colors]")
+        properties = self.person(data).person_properties
+        self.assertEqual(([], ["shirt_colors"]), (properties.shirt_colors, properties.failed_properties))
 
 
 if __name__ == "__main__":
